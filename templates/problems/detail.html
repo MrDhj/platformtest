@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ problem.title }} - 问题详情{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ problem.title }}</h1>
+    <p><a href="/problems/{{ problem.id }}/edit" class="btn">编辑</a> <a href="/problems/" class="btn btn-secondary">返回列表</a></p>
+    <div class="grid-2">
+        <div>
+            <p><strong>状态</strong> {{ problem.status }}</p>
+            <p><strong>分类</strong> {{ problem.category or '-' }}</p>
+            <p><strong>根因</strong> {{ problem.root_cause or '-' }}</p>
+            <p><strong>发现方式</strong> {{ problem.discovered_by or '-' }}</p>
+            <p><strong>发生时间</strong> {{ problem.occurred_at.strftime('%Y-%m-%d %H:%M') if problem.occurred_at else '-' }}</p>
+            <p><strong>处理人</strong> {{ problem.handler.name if problem.handler else '-' }}</p>
+            <p><strong>团队</strong> {{ problem.team.name if problem.team else '-' }}</p>
+            <p><strong>处理时长(小时)</strong> {{ problem.resolution_hours or '-' }}</p>
+            <p><strong>关联产品改进项</strong>
+                {% for imp in problem.improvements %}
+                <a href="/improvements/{{ imp.id }}">{{ imp.title }}</a>{% if not loop.last %}、{% endif %}
+                {% else %}无
+                {% endfor %}
+            </p>
+        </div>
+        <div>
+            <p><strong>描述</strong></p>
+            <pre style="white-space: pre-wrap; background: #fafafa; padding: 12px; border-radius: 4px;">{{ problem.description or '-' }}</pre>
+        </div>
+    </div>
+</div>
+{% endblock %}

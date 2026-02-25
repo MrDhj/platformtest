@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑改进项' if improvement else '新建改进项' }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ '编辑改进项' if improvement else '新建改进项' }}</h1>
+    <form method="post" action="{{ '/improvements/api/' + improvement.id|string if improvement else '/improvements/api' }}" id="improvement-form">
+        <div class="form-group">
+            <label>标题 *</label>
+            <input type="text" name="title" required value="{{ improvement.title if improvement else '' }}">
+        </div>
+        <div class="form-group">
+            <label>缺陷单号</label>
+            <input type="text" name="defect_id" value="{{ improvement.defect_id if improvement else '' }}">
+        </div>
+        <div class="form-group">
+            <label>描述</label>
+            <textarea name="description">{{ improvement.description if improvement else '' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>状态</label>
+            <select name="status">
+                <option value="pending" {{ 'selected' if improvement and improvement.status == 'pending' else ('' if improvement else 'selected') }}>pending</option>
+                <option value="planned" {{ 'selected' if improvement and improvement.status == 'planned' else '' }}>planned</option>
+                <option value="in_progress" {{ 'selected' if improvement and improvement.status == 'in_progress' else '' }}>in_progress</option>
+                <option value="released" {{ 'selected' if improvement and improvement.status == 'released' else '' }}>released</option>
+                <option value="closed" {{ 'selected' if improvement and improvement.status == 'closed' else '' }}>closed</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>负责人</label>
+            <input type="text" name="owner" value="{{ improvement.owner if improvement else '' }}">
+        </div>
+        <div class="form-group">
+            <label>关联问题</label>
+            <select name="problem_ids" multiple size="6">
+                {% for p in problems %}
+                <option value="{{ p.id }}" {{ 'selected' if improvement and p in improvement.problems else '' }}>{{ p.title[:50] }}{% if p.title|length > 50 %}...{% endif %} ({{ p.id }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <p>
+            <button type="submit" class="btn">保存</button>
+            <a href="/improvements/{{ improvement.id }}" class="btn btn-secondary" style="display:{{ 'inline' if improvement else 'none' }}">取消</a>
+            <a href="/improvements/" class="btn btn-secondary">返回列表</a>
+        </p>
+    </form>
+</div>
+<script>
+document.getElementById('improvement-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = e.target;
+    var url = form.action;
+    var body = {};
+    var problemIds = [];
+    [].slice.call(form.elements).forEach(function(el) {
+        if (el.name) {
+            if (el.name === 'problem_ids') {
+                if (el.selected) problemIds.push(parseInt(el.value, 10));
+            } else {
+                body[el.name] = el.value || null;
+            }
+        }
+    });
+    body.problem_ids = problemIds;
+    var isEdit = {{ 'true' if improvement else 'false' }};
+    fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    }).then(function(r) {
+        if (r.ok) return r.json();
+        throw new Error('保存失败');
+    }).then(function(data) {
+        window.location.href = '/improvements/' + data.id;
+    }).catch(function(err) {
+        alert(err.message || '保存失败');
+    });
+});
+</script>
+{% endblock %}

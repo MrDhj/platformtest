@@ -1,0 +1,31 @@
+# 环境与密钥（勿提交）
+.env
+*.env.local
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 可选：生成文档不纳入版本库（若需纳入可删除下面两行）
+# docs/*.docx
+# docs/*.pptx
+
+# 系统
+.DS_Store
+Thumbs.db

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑问题' if problem else '新建问题' }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ '编辑问题' if problem else '新建问题' }}</h1>
+    <form method="post" action="{{ '/problems/api/' + problem.id|string if problem else '/problems/api' }}" id="problem-form">
+        <div class="form-group">
+            <label>标题 *</label>
+            <input type="text" name="title" required value="{{ problem.title if problem else '' }}">
+        </div>
+        <div class="form-group">
+            <label>描述</label>
+            <textarea name="description">{{ problem.description if problem else '' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>发生时间</label>
+            <input type="datetime-local" name="occurred_at" value="{{ problem.occurred_at.strftime('%Y-%m-%dT%H:%M') if problem and problem.occurred_at else '' }}">
+        </div>
+        <div class="form-group">
+            <label>发现方式</label>
+            <input type="text" name="discovered_by" value="{{ problem.discovered_by if problem else '' }}" placeholder="监控/用户反馈/巡检">
+        </div>
+        <div class="form-group">
+            <label>分类</label>
+            <input type="text" name="category" value="{{ problem.category if problem else '' }}">
+        </div>
+        <div class="form-group">
+            <label>根因</label>
+            <select name="root_cause">
+                <option value="">--</option>
+                <option value="运维误操作" {{ 'selected' if problem and problem.root_cause == '运维误操作' else '' }}>运维误操作</option>
+                <option value="产品缺陷" {{ 'selected' if problem and problem.root_cause == '产品缺陷' else '' }}>产品缺陷</option>
+                <option value="环境" {{ 'selected' if problem and problem.root_cause == '环境' else '' }}>环境</option>
+                <option value="配置" {{ 'selected' if problem and problem.root_cause == '配置' else '' }}>配置</option>
+                <option value="其他" {{ 'selected' if problem and problem.root_cause == '其他' else '' }}>其他</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>状态</label>
+            <select name="status">
+                <option value="open" {{ 'selected' if problem and problem.status == 'open' else ('' if problem else 'selected') }}>open</option>
+                <option value="in_progress" {{ 'selected' if problem and problem.status == 'in_progress' else '' }}>in_progress</option>
+                <option value="resolved" {{ 'selected' if problem and problem.status == 'resolved' else '' }}>resolved</option>
+                <option value="closed" {{ 'selected' if problem and problem.status == 'closed' else '' }}>closed</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>处理人</label>
+            <select name="handler_id">
+                <option value="">--</option>
+                {% for person in persons %}
+                <option value="{{ person.id }}" {{ 'selected' if problem and problem.handler_id == person.id else '' }}>{{ person.name }}{% if person.team %} ({{ person.team.name }}){% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>团队</label>
+            <select name="team_id">
+                <option value="">--</option>
+                {% for team in teams %}
+                <option value="{{ team.id }}" {{ 'selected' if problem and problem.team_id == team.id else '' }}>{{ team.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>处理时长(小时)</label>
+            <input type="number" step="0.1" name="resolution_hours" value="{{ problem.resolution_hours if problem else '' }}">
+        </div>
+        <div class="form-group">
+            <label>关联产品改进项</label>
+            <select name="improvement_ids" multiple size="4">
+                {% for imp in improvements %}
+                <option value="{{ imp.id }}" {{ 'selected' if problem and imp in problem.improvements else '' }}>{{ imp.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <p>
+            <button type="submit" class="btn">保存</button>
+            <a href="/problems/{{ problem.id }}" class="btn btn-secondary" style="display:{{ 'inline' if problem else 'none' }}">取消</a>
+            <a href="/problems/" class="btn btn-secondary">返回列表</a>
+        </p>
+    </form>
+</div>
+<script>
+document.getElementById('problem-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = e.target;
+    var url = form.action;
+    var method = '{{ 'PUT' if problem else 'POST' }}';
+    var body = {};
+    var improvementIds = [];
+    [].slice.call(form.elements).forEach(function(el) {
+        if (el.name) {
+            if (el.name === 'improvement_ids') {
+                if (el.selected) improvementIds.push(parseInt(el.value, 10));
+            } else if (el.type === 'number') {
+                body[el.name] = el.value ? parseFloat(el.value) : null;
+            } else if (el.name === 'handler_id' || el.name === 'team_id') {
+                body[el.name] = el.value ? parseInt(el.value, 10) : null;
+            } else {
+                body[el.name] = el.value || null;
+            }
+        }
+    });
+    body.improvement_ids = improvementIds;
+    if (body.occurred_at === '') body.occurred_at = null;
+    fetch(url, {
+        method: method === 'PUT' ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    }).then(function(r) {
+        if (r.ok) return r.json();
+        throw new Error('保存失败');
+    }).then(function(data) {
+        window.location.href = '/problems/' + data.id;
+    }).catch(function(err) {
+        alert(err.message || '保存失败');
+    });
+});
+</script>
+{% endblock %}

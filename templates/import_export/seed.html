@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}填充测试数据 - GaussDB 问题管理平台{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>填充测试数据</h1>
+    <p>一键清空当前库中的问题、改进项、人员、团队，并写入完整测试数据，便于验证问题列表、改进看板、运维能力分析等页面。</p>
+    <ul>
+        <li>约 <strong>230 条</strong> 问题（含分类、根因、处理人、团队、发生时间等，部分无处理人/无团队）</li>
+        <li><strong>5 个</strong> 团队、约 <strong>20 名</strong> 人员</li>
+        <li><strong>46 条</strong> 产品改进项（覆盖待分析 / 已纳入 / 开发中 / 已发布 / 已闭环，看板每列有数据）</li>
+        <li>部分问题与改进项关联，看板可显示「N 个问题」</li>
+    </ul>
+    <p><a href="/import_export/seed?run=1" class="btn">执行填充</a> <a href="/import_export/" class="btn btn-secondary">返回导入页</a></p>
+</div>
+{% endblock %}

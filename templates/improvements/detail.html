@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ improvement.title }} - 改进项详情{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ improvement.title }}</h1>
+    <p><a href="/improvements/{{ improvement.id }}/edit" class="btn">编辑</a> <a href="/improvements/" class="btn btn-secondary">返回列表</a></p>
+    <p><strong>状态</strong> {{ improvement.status }} &nbsp; <strong>缺陷单号</strong> {{ improvement.defect_id or '-' }} &nbsp; <strong>负责人</strong> {{ improvement.owner or '-' }}</p>
+    <p><strong>描述</strong></p>
+    <pre style="white-space: pre-wrap; background: #fafafa; padding: 12px; border-radius: 4px;">{{ improvement.description or '-' }}</pre>
+    <p><strong>关联问题</strong></p>
+    <ul>
+        {% for p in improvement.problems %}
+        <li><a href="/problems/{{ p.id }}">{{ p.title }}</a> ({{ p.status }})</li>
+        {% else %}
+        <li>无</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

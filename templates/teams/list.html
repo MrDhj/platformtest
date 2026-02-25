@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}人员与团队 - GaussDB 问题管理平台{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>人员与团队</h1>
+    <p>维护处理人、团队后，在问题与改进项中可选择。</p>
+    <h2>团队</h2>
+    <ul>
+        {% for t in teams %}
+        <li>{{ t.name }}</li>
+        {% else %}
+        <li>暂无团队，请通过 API 或数据库添加。</li>
+        {% endfor %}
+    </ul>
+    <h2>人员</h2>
+    <table>
+        <thead><tr><th>姓名</th><th>团队</th></tr></thead>
+        <tbody>
+            {% for p in persons %}
+            <tr><td>{{ p.name }}</td><td>{{ p.team.name if p.team else '-' }}</td></tr>
+            {% else %}
+            <tr><td colspan="2">暂无人员</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><small>新建团队/人员请调用 POST /teams/api/teams 与 POST /teams/api/persons，或后续增加页面表单。</small></p>
+</div>
+{% endblock %}

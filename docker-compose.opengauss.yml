@@ -1,0 +1,23 @@
+# OpenGauss 本地运行配置（需先安装 Docker Desktop for Windows）
+# 使用：docker compose -f docker-compose.opengauss.yml up -d
+
+services:
+  opengauss:
+    image: opengauss/opengauss-server:latest
+    container_name: opengauss
+    privileged: true
+    restart: unless-stopped
+    environment:
+      # 必填：超级用户 omm 的密码（至少8位，含大小写字母、数字、特殊符号 \#?!@$%^&*-）
+      GS_PASSWORD: "OpenGauss@123"
+      # 可选：数据库名，默认 postgres
+      GS_DB: postgres
+      # 可选：连接用户名，默认 gaussdb
+      GS_USERNAME: gaussdb
+    ports:
+      - "15432:5432"
+    volumes:
+      - opengauss_data:/var/lib/opengauss
+
+volumes:
+  opengauss_data:

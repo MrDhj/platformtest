@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}首页 - GaussDB 问题管理平台{% endblock %}
+{% block extra_css %}
+<style>
+    .hero { background: linear-gradient(135deg, #1a237e 0%, #3949ab 50%, #5c6bc0 100%); color: #fff; padding: 48px 32px; border-radius: 12px; margin-bottom: 32px; text-align: center; }
+    .hero h1 { margin: 0 0 12px; font-size: 2rem; font-weight: 700; letter-spacing: 0.02em; }
+    .hero p { margin: 0; opacity: 0.95; font-size: 1.05rem; max-width: 560px; margin-left: auto; margin-right: auto; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat { background: #fff; border-radius: 10px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e8eaf6; }
+    .stat-num { font-size: 1.75rem; font-weight: 700; color: #1a237e; line-height: 1.2; }
+    .stat-label { font-size: 0.85rem; color: #5c6bc0; margin-top: 4px; }
+    .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .module-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid #e8eaf6; transition: box-shadow 0.2s, transform 0.2s; display: block; text-decoration: none; color: inherit; }
+    .module-card:hover { box-shadow: 0 8px 24px rgba(57,73,171,0.15); transform: translateY(-2px); }
+    .module-card h3 { margin: 0 0 8px; font-size: 1.15rem; color: #1a237e; }
+    .module-card p { margin: 0; font-size: 0.9rem; color: #546e7a; line-height: 1.5; }
+    .module-card .arrow { margin-top: 12px; font-size: 0.85rem; color: #5c6bc0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>GaussDB 问题管理平台</h1>
+    <p>统一管理现网问题，识别一线运维能力短板与产品改进方向，支撑持续改进。</p>
+</div>
+<div class="stats">
+    <div class="stat">
+        <div class="stat-num">{{ problem_count }}</div>
+        <div class="stat-label">问题总数</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">{{ open_count }}</div>
+        <div class="stat-label">待处理 / 进行中</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">{{ improvement_count }}</div>
+        <div class="stat-label">产品改进项</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">{{ team_count }}</div>
+        <div class="stat-label">团队</div>
+    </div>
+    <div class="stat">
+        <div class="stat-num">{{ person_count }}</div>
+        <div class="stat-label">人员</div>
+    </div>
+</div>
+<div class="modules">
+    <a href="/problems/" class="module-card">
+        <h3>问题列表</h3>
+        <p>录入、筛选、查看问题，关联根因与改进项。</p>
+        <span class="arrow">进入 →</span>
+    </a>
+    <a href="/improvements/" class="module-card">
+        <h3>产品改进项</h3>
+        <p>跟踪与问题关联的缺陷与需求，管理状态与负责人。</p>
+        <span class="arrow">进入 →</span>
+    </a>
+    <a href="/improvements/board" class="module-card">
+        <h3>改进看板</h3>
+        <p>按状态查看改进项，支持柱状图与饼图展示。</p>
+        <span class="arrow">进入 →</span>
+    </a>
+    <a href="/import_export/" class="module-card">
+        <h3>导入问题</h3>
+        <p>Excel 批量导入、下载模板；无数据时可<a href="/import_export/seed" style="color:#5c6bc0;">填充测试数据</a>。</p>
+        <span class="arrow">进入 →</span>
+    </a>
+    <a href="/teams/" class="module-card">
+        <h3>人员与团队</h3>
+        <p>维护处理人、团队，供问题与改进项关联。</p>
+        <span class="arrow">进入 →</span>
+    </a>
+    <a href="/analytics/" class="module-card">
+        <h3>运维能力分析</h3>
+        <p>按人、团队、根因、分类统计，柱状图与饼图呈现。</p>
+        <span class="arrow">进入 →</span>
+    </a>
+</div>
+{% endblock %}

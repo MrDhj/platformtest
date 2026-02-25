@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}导入问题 - GaussDB 问题管理平台{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>批量导入问题</h1>
+    <p><a href="/import_export/template" class="btn">下载 Excel 模板</a> <a href="/import_export/seed" class="btn btn-secondary">填充测试数据</a></p>
+    <p>请先维护 <a href="/teams/">人员与团队</a>，模板中的 handler_name、team_name 需与系统中一致。无数据时可使用「填充测试数据」一键生成约 230 条问题及看板数据。</p>
+    <form id="upload-form" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>选择 Excel 文件</label>
+            <input type="file" name="file" accept=".xlsx,.xls" required>
+        </div>
+        <button type="submit" class="btn">上传导入</button>
+    </form>
+    <div id="result" style="margin-top: 16px;"></div>
+</div>
+<script>
+document.getElementById('upload-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var form = e.target;
+    var fd = new FormData(form);
+    var resultEl = document.getElementById('result');
+    resultEl.innerHTML = '导入中...';
+    fetch('/import_export/upload', {
+        method: 'POST',
+        body: fd
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.ok) {
+            resultEl.innerHTML = '成功导入 ' + data.created + ' 条。' + (data.errors && data.errors.length ? ' 错误: ' + JSON.stringify(data.errors) : '');
+        } else {
+            resultEl.innerHTML = '失败: ' + (data.error || '未知错误');
+        }
+    }).catch(function() {
+        resultEl.innerHTML = '请求失败';
+    });
+});
+</script>
+{% endblock %}
